@@ -18,7 +18,7 @@ export function TopBar() {
         </div>
         <div className="flex flex-col leading-tight">
           <span className="text-[14px] font-semibold text-app tracking-wide">
-            原子资产
+            经验资产运营中心
           </span>
           <span className="text-[10px] text-subtle-app tracking-wider">
             ASSET GOVERNANCE

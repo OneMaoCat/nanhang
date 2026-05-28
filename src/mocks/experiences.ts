@@ -1,4 +1,4 @@
-// Mock Experience 数据 - 原子资产业务经验管理系统
+// Mock Experience 数据 - 经验资产运营中心
 // 覆盖多领域、多状态组合
 
 export type LifecycleStatus = 'candidate' | 'active' | 'retired';

@@ -255,7 +255,7 @@ export function SideNav() {
             <span className="font-mono-oc">online</span>
           </span>
         </div>
-        <div className="mt-1">© ModelCraft · 原子资产</div>
+        <div className="mt-1">© ModelCraft · 经验资产运营中心</div>
       </div>
     </aside>
   );

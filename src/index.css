@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ============================================================
-   原子资产 - 企业后台双主题
+   经验资产运营中心 - 企业后台双主题
    Theme A: Light Enterprise (Grafana / Jira inspired)
    Theme B: Low-contrast Dark Enterprise (Datadog-like graphite)
    ============================================================ */
@@ -42,7 +42,7 @@
 
     --radius: 0.25rem;
 
-    /* ---- 原子资产 app tokens ---- */
+    /* ---- 经验资产运营中心 app tokens ---- */
     --app-bg: 210 20% 97%;           /* 页面背景 #F5F7FA */
     --app-panel: 0 0% 100%;          /* 面板白 */
     --app-panel-alt: 210 20% 98%;    /* 斑马行 / 表头 */
@@ -117,7 +117,7 @@
     --input: 217 13% 25%;
     --ring: 218 81% 65%;
 
-    /* ---- 原子资产 app tokens ---- */
+    /* ---- 经验资产运营中心 app tokens ---- */
     --app-bg: 217 16% 13%;
     --app-panel: 217 15% 16%;
     --app-panel-alt: 217 15% 15%;    /* 斑马行 #1F252E */
