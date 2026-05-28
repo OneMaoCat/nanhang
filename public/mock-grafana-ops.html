@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MC Ops Grafana Snapshot</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0f14;
+        --panel: #141922;
+        --panel-2: #10151d;
+        --border: #2b3340;
+        --border-soft: #202734;
+        --text: #d8dee9;
+        --muted: #8b98a9;
+        --subtle: #657285;
+        --green: #73bf69;
+        --yellow: #f2cc0c;
+        --orange: #ff9830;
+        --red: #f2495c;
+        --blue: #5794f2;
+        --purple: #b877d9;
+        --grid: rgba(139, 152, 169, 0.13);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+
+      body {
+        overflow: auto;
+      }
+
+      .snapshot {
+        min-height: 100vh;
+        padding: 14px;
+        background:
+          linear-gradient(180deg, rgba(20, 25, 34, 0.92), rgba(11, 15, 20, 0.96) 220px),
+          var(--bg);
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        min-height: 42px;
+        padding: 0 2px 12px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .mark {
+        display: grid;
+        width: 27px;
+        height: 27px;
+        place-items: center;
+        border-radius: 3px;
+        background: #f46800;
+        color: #1c1208;
+        font-weight: 800;
+        letter-spacing: 0;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: 0;
+      }
+
+      .subtitle {
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .chip {
+        height: 28px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 9px;
+        border: 1px solid var(--border);
+        border-radius: 3px;
+        background: #111822;
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .chip strong {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .panel {
+        min-width: 0;
+        border: 1px solid var(--border-soft);
+        border-radius: 3px;
+        background: linear-gradient(180deg, var(--panel), var(--panel-2));
+        box-shadow: inset 0 1px rgba(255, 255, 255, 0.03);
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        height: 33px;
+        padding: 0 10px;
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .panel-title {
+        min-width: 0;
+        overflow: hidden;
+        color: #c7d0dd;
+        font-size: 12px;
+        font-weight: 500;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .panel-meta {
+        color: var(--subtle);
+        font-size: 11px;
+        white-space: nowrap;
+      }
+
+      .panel-body {
+        padding: 10px;
+      }
+
+      .span-3 {
+        grid-column: span 3;
+      }
+
+      .span-4 {
+        grid-column: span 4;
+      }
+
+      .span-5 {
+        grid-column: span 5;
+      }
+
+      .span-7 {
+        grid-column: span 7;
+      }
+
+      .span-8 {
+        grid-column: span 8;
+      }
+
+      .span-12 {
+        grid-column: span 12;
+      }
+
+      .stat {
+        height: 102px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .stat-value {
+        font-size: 30px;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: 0;
+      }
+
+      .stat-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .state {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+
+      .green {
+        color: var(--green);
+      }
+
+      .yellow {
+        color: var(--yellow);
+      }
+
+      .orange {
+        color: var(--orange);
+      }
+
+      .red {
+        color: var(--red);
+      }
+
+      .blue {
+        color: var(--blue);
+      }
+
+      .purple {
+        color: var(--purple);
+      }
+
+      .bars {
+        display: grid;
+        gap: 10px;
+      }
+
+      .bar-row {
+        display: grid;
+        grid-template-columns: 84px 1fr 44px;
+        align-items: center;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .track {
+        position: relative;
+        height: 10px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: #0b1119;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      }
+
+      .fill {
+        height: 100%;
+        border-radius: 2px;
+        background: var(--green);
+      }
+
+      .fill.warn {
+        background: var(--yellow);
+      }
+
+      .fill.hot {
+        background: var(--orange);
+      }
+
+      .fill.bad {
+        background: var(--red);
+      }
+
+      .chart {
+        position: relative;
+        height: 232px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        background-image:
+          linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+        background-size: 100% 46px, 64px 100%;
+      }
+
+      .line {
+        position: absolute;
+        inset: 16px 16px 28px 36px;
+      }
+
+      .line svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .legend {
+        position: absolute;
+        right: 12px;
+        bottom: 7px;
+        display: flex;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .legend i {
+        width: 12px;
+        height: 2px;
+        display: inline-block;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+
+      th {
+        height: 30px;
+        color: var(--subtle);
+        font-weight: 500;
+        text-align: left;
+      }
+
+      td {
+        height: 34px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        color: var(--muted);
+      }
+
+      td strong {
+        color: #dce3ee;
+        font-weight: 500;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        height: 20px;
+        padding: 0 7px;
+        border-radius: 2px;
+        font-size: 11px;
+        font-weight: 500;
+      }
+
+      .pill.red {
+        background: rgba(242, 73, 92, 0.14);
+        color: #ff8a96;
+      }
+
+      .pill.orange {
+        background: rgba(255, 152, 48, 0.14);
+        color: #ffb66b;
+      }
+
+      .pill.yellow {
+        background: rgba(242, 204, 12, 0.14);
+        color: #f5d84d;
+      }
+
+      .pill.green {
+        background: rgba(115, 191, 105, 0.14);
+        color: #9bd590;
+      }
+
+      .ranking {
+        display: grid;
+        gap: 8px;
+      }
+
+      .rank-row {
+        display: grid;
+        grid-template-columns: 24px 1fr 48px;
+        align-items: center;
+        gap: 9px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .rank-no {
+        color: var(--subtle);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .rank-name {
+        overflow: hidden;
+        color: #c7d0dd;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .heat {
+        display: grid;
+        grid-template-columns: repeat(24, 1fr);
+        gap: 3px;
+      }
+
+      .cell {
+        height: 15px;
+        border-radius: 2px;
+        background: rgba(87, 148, 242, 0.14);
+      }
+
+      .cell.l2 {
+        background: rgba(87, 148, 242, 0.27);
+      }
+
+      .cell.l3 {
+        background: rgba(242, 204, 12, 0.38);
+      }
+
+      .cell.l4 {
+        background: rgba(255, 152, 48, 0.55);
+      }
+
+      .cell.l5 {
+        background: rgba(242, 73, 92, 0.72);
+      }
+
+      .audit-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .audit-card {
+        min-height: 84px;
+        padding: 9px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 3px;
+        background: rgba(11, 17, 25, 0.62);
+      }
+
+      .audit-label {
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .audit-value {
+        margin-top: 10px;
+        font-size: 24px;
+        font-weight: 500;
+      }
+
+      .audit-note {
+        margin-top: 6px;
+        color: var(--subtle);
+        font-size: 11px;
+      }
+
+      @media (max-width: 1080px) {
+        .span-3,
+        .span-4,
+        .span-5,
+        .span-7,
+        .span-8 {
+          grid-column: span 12;
+        }
+
+        .audit-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 720px) {
+        .snapshot {
+          padding: 10px;
+        }
+
+        .topbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .stat-value {
+          font-size: 25px;
+        }
+
+        .bar-row {
+          grid-template-columns: 74px 1fr 38px;
+        }
+
+        .audit-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="snapshot">
+      <header class="topbar">
+        <div class="brand">
+          <div class="mark">G</div>
+          <div>
+            <h1>MC Platform / 运维告警 Snapshot</h1>
+            <div class="subtitle">Snapshot · Last updated 2026-05-27 17:20 · 只读展示</div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <span class="chip">Time range <strong>Last 24 hours</strong></span>
+          <span class="chip">Refresh <strong>manual</strong></span>
+          <span class="chip">Env <strong>prod</strong></span>
+        </div>
+      </header>
+
+      <main class="grid">
+        <section class="panel span-3">
+          <div class="panel-head">
+            <div class="panel-title">平台健康评分</div>
+            <div class="panel-meta">weighted</div>
+          </div>
+          <div class="panel-body stat">
+            <div class="stat-value green">91.8</div>
+            <div class="stat-foot">
+              <span class="state"><i class="dot"></i>运行稳定</span>
+              <span class="green">+2.4</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-3">
+          <div class="panel-head">
+            <div class="panel-title">当前告警数</div>
+            <div class="panel-meta">P0/P1/P2</div>
+          </div>
+          <div class="panel-body stat">
+            <div class="stat-value yellow">17</div>
+            <div class="stat-foot">
+              <span><span class="red">1</span> / <span class="orange">5</span> / 11</span>
+              <span class="yellow">6 未处理</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-3">
+          <div class="panel-head">
+            <div class="panel-title">平均恢复时长 MTTR</div>
+            <div class="panel-meta">24h</div>
+          </div>
+          <div class="panel-body stat">
+            <div class="stat-value blue">18.6m</div>
+            <div class="stat-foot">
+              <span>目标 30m 内</span>
+              <span class="green">-7.2m</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-3">
+          <div class="panel-head">
+            <div class="panel-title">核心流程可用率</div>
+            <div class="panel-meta">SLO</div>
+          </div>
+          <div class="panel-body stat">
+            <div class="stat-value green">99.42%</div>
+            <div class="stat-foot">
+              <span>Trace / 资产 / 审核</span>
+              <span class="green">达标</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-5">
+          <div class="panel-head">
+            <div class="panel-title">核心流程负载水位</div>
+            <div class="panel-meta">current</div>
+          </div>
+          <div class="panel-body bars">
+            <div class="bar-row">
+              <span>Trace 生成</span>
+              <span class="track"><i class="fill warn" style="width: 72%"></i></span>
+              <span class="yellow">72%</span>
+            </div>
+            <div class="bar-row">
+              <span>资产抽取</span>
+              <span class="track"><i class="fill hot" style="width: 86%"></i></span>
+              <span class="orange">86%</span>
+            </div>
+            <div class="bar-row">
+              <span>审核流</span>
+              <span class="track"><i class="fill bad" style="width: 91%"></i></span>
+              <span class="red">91%</span>
+            </div>
+            <div class="bar-row">
+              <span>资产召回</span>
+              <span class="track"><i class="fill" style="width: 48%"></i></span>
+              <span class="green">48%</span>
+            </div>
+            <div class="bar-row">
+              <span>权限校验</span>
+              <span class="track"><i class="fill warn" style="width: 69%"></i></span>
+              <span class="yellow">69%</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-7">
+          <div class="panel-head">
+            <div class="panel-title">告警趋势</div>
+            <div class="panel-meta">P0 / P1 / P2</div>
+          </div>
+          <div class="panel-body">
+            <div class="chart">
+              <div class="line">
+                <svg viewBox="0 0 640 170" preserveAspectRatio="none" aria-hidden="true">
+                  <polyline
+                    fill="none"
+                    stroke="#f2495c"
+                    stroke-width="3"
+                    points="0,135 64,130 128,136 192,112 256,126 320,84 384,95 448,72 512,88 576,58 640,64"
+                  />
+                  <polyline
+                    fill="none"
+                    stroke="#ff9830"
+                    stroke-width="3"
+                    points="0,118 64,104 128,112 192,88 256,96 320,72 384,66 448,80 512,58 576,72 640,52"
+                  />
+                  <polyline
+                    fill="none"
+                    stroke="#f2cc0c"
+                    stroke-width="3"
+                    points="0,88 64,96 128,74 192,80 256,58 320,62 384,46 448,52 512,42 576,38 640,32"
+                  />
+                </svg>
+              </div>
+              <div class="legend">
+                <span><i style="background: #f2495c"></i>P0</span>
+                <span><i style="background: #ff9830"></i>P1</span>
+                <span><i style="background: #f2cc0c"></i>P2</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-4">
+          <div class="panel-head">
+            <div class="panel-title">异常定位</div>
+            <div class="panel-meta">open issues</div>
+          </div>
+          <div class="panel-body">
+            <table>
+              <thead>
+                <tr>
+                  <th>对象</th>
+                  <th>数量</th>
+                  <th>状态</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>异常 Trace</strong></td>
+                  <td>23</td>
+                  <td><span class="pill orange">待定位</span></td>
+                </tr>
+                <tr>
+                  <td><strong>异常资产</strong></td>
+                  <td>9</td>
+                  <td><span class="pill yellow">观察中</span></td>
+                </tr>
+                <tr>
+                  <td><strong>卡住审核流</strong></td>
+                  <td>14</td>
+                  <td><span class="pill red">超 SLA</span></td>
+                </tr>
+                <tr>
+                  <td><strong>无归属问题</strong></td>
+                  <td>4</td>
+                  <td><span class="pill red">需分派</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel span-4">
+          <div class="panel-head">
+            <div class="panel-title">故障 Top 环节</div>
+            <div class="panel-meta">failures</div>
+          </div>
+          <div class="panel-body ranking">
+            <div class="rank-row">
+              <span class="rank-no">01</span>
+              <span class="rank-name">权限校验</span>
+              <span class="red">31%</span>
+            </div>
+            <div class="rank-row">
+              <span class="rank-no">02</span>
+              <span class="rank-name">模型调用</span>
+              <span class="orange">24%</span>
+            </div>
+            <div class="rank-row">
+              <span class="rank-no">03</span>
+              <span class="rank-name">资产抽取</span>
+              <span class="yellow">18%</span>
+            </div>
+            <div class="rank-row">
+              <span class="rank-no">04</span>
+              <span class="rank-name">状态变更</span>
+              <span>15%</span>
+            </div>
+            <div class="rank-row">
+              <span class="rank-no">05</span>
+              <span class="rank-name">页面开关</span>
+              <span>12%</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-4">
+          <div class="panel-head">
+            <div class="panel-title">负载热力图</div>
+            <div class="panel-meta">24h</div>
+          </div>
+          <div class="panel-body">
+            <div class="heat" aria-hidden="true">
+              <i class="cell"></i><i class="cell l2"></i><i class="cell"></i><i class="cell l2"></i>
+              <i class="cell l3"></i><i class="cell l4"></i><i class="cell l3"></i><i class="cell l2"></i>
+              <i class="cell"></i><i class="cell l2"></i><i class="cell l3"></i><i class="cell l4"></i>
+              <i class="cell l5"></i><i class="cell l4"></i><i class="cell l3"></i><i class="cell l2"></i>
+              <i class="cell"></i><i class="cell l2"></i><i class="cell l3"></i><i class="cell l5"></i>
+              <i class="cell l4"></i><i class="cell l3"></i><i class="cell l2"></i><i class="cell"></i>
+              <i class="cell l2"></i><i class="cell l3"></i><i class="cell l2"></i><i class="cell"></i>
+              <i class="cell l3"></i><i class="cell l4"></i><i class="cell l5"></i><i class="cell l4"></i>
+              <i class="cell l3"></i><i class="cell l2"></i><i class="cell"></i><i class="cell l2"></i>
+              <i class="cell l3"></i><i class="cell l4"></i><i class="cell l3"></i><i class="cell l2"></i>
+              <i class="cell"></i><i class="cell l2"></i><i class="cell l3"></i><i class="cell l4"></i>
+              <i class="cell l5"></i><i class="cell l4"></i><i class="cell l3"></i><i class="cell l2"></i>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-8">
+          <div class="panel-head">
+            <div class="panel-title">治理与审计</div>
+            <div class="panel-meta">audit window</div>
+          </div>
+          <div class="panel-body">
+            <div class="audit-grid">
+              <div class="audit-card">
+                <div class="audit-label">关键治理操作</div>
+                <div class="audit-value blue">128</div>
+                <div class="audit-note">审核、状态变更、Owner 调整</div>
+              </div>
+              <div class="audit-card">
+                <div class="audit-label">高风险权限变更</div>
+                <div class="audit-value orange">6</div>
+                <div class="audit-note">管理员角色 / 权限提升</div>
+              </div>
+              <div class="audit-card">
+                <div class="audit-label">页面开关变更</div>
+                <div class="audit-value purple">11</div>
+                <div class="audit-note">榜单、领域地图、价值入口</div>
+              </div>
+              <div class="audit-card">
+                <div class="audit-label">审计日志完整率</div>
+                <div class="audit-value green">98.7%</div>
+                <div class="audit-note">操作者 / 对象 / 前后状态</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel span-4">
+          <div class="panel-head">
+            <div class="panel-title">运维待办</div>
+            <div class="panel-meta">SLA</div>
+          </div>
+          <div class="panel-body">
+            <table>
+              <thead>
+                <tr>
+                  <th>事项</th>
+                  <th>负责人</th>
+                  <th>SLA</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>审核流积压</strong></td>
+                  <td>李婉清</td>
+                  <td><span class="pill red">18m</span></td>
+                </tr>
+                <tr>
+                  <td><strong>资产抽取重试</strong></td>
+                  <td>张弛远</td>
+                  <td><span class="pill orange">42m</span></td>
+                </tr>
+                <tr>
+                  <td><strong>权限异常回收</strong></td>
+                  <td>平台组</td>
+                  <td><span class="pill yellow">2h</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Trace Owner 补齐</strong></td>
+                  <td>钱思睿</td>
+                  <td><span class="pill green">6h</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

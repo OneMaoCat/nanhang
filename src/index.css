@@ -1,0 +1,321 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   原子资产 - 企业后台双主题
+   Theme A: Light Enterprise (Grafana / Jira inspired)
+   Theme B: Low-contrast Dark Enterprise (Datadog-like graphite)
+   ============================================================ */
+
+@layer base {
+  :root,
+  :root[data-theme='light'] {
+    /* ---- 基础层 (shadcn tokens) ---- */
+    --background: 210 20% 97%;       /* #F5F7FA */
+    --foreground: 220 13% 18%;       /* #1F2937 */
+
+    --card: 0 0% 100%;
+    --card-foreground: 220 13% 18%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 13% 18%;
+
+    --primary: 221 83% 53%;          /* #2563EB */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 20% 95%;
+    --secondary-foreground: 220 13% 18%;
+
+    --muted: 210 20% 95%;
+    --muted-foreground: 220 9% 46%;  /* #6B7280 */
+
+    --accent: 210 20% 95%;
+    --accent-foreground: 220 13% 18%;
+
+    --destructive: 0 65% 42%;        /* #B91C1C */
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 13% 91%;           /* #E5E9F0 */
+    --input: 220 13% 88%;
+    --ring: 221 83% 53%;
+
+    --radius: 0.25rem;
+
+    /* ---- 原子资产 app tokens ---- */
+    --app-bg: 210 20% 97%;           /* 页面背景 #F5F7FA */
+    --app-panel: 0 0% 100%;          /* 面板白 */
+    --app-panel-alt: 210 20% 98%;    /* 斑马行 / 表头 */
+    --app-panel-hover: 210 20% 95%;  /* Hover */
+    --app-border: 220 13% 91%;       /* 分割线 */
+    --app-border-strong: 220 13% 82%;
+
+    --app-text: 220 13% 18%;         /* 主文字 #1F2937 */
+    --app-text-muted: 220 9% 46%;    /* 次文字 #6B7280 */
+    --app-text-subtle: 218 11% 65%;  /* 弱文字 #9CA3AF */
+
+    --app-primary: 221 83% 53%;
+    --app-primary-hover: 224 76% 48%;
+    --app-primary-soft-bg: 214 100% 97%;
+    --app-primary-soft-border: 216 90% 86%;
+    --app-primary-soft-text: 221 83% 45%;
+
+    --app-success: 142 66% 35%;      /* #15803D */
+    --app-success-soft-bg: 138 76% 95%;
+    --app-success-soft-border: 141 64% 84%;
+
+    --app-warning: 32 79% 37%;       /* #B45309 */
+    --app-warning-soft-bg: 48 96% 93%;
+    --app-warning-soft-border: 44 93% 80%;
+
+    --app-danger: 0 65% 42%;         /* #B91C1C */
+    --app-danger-soft-bg: 0 93% 96%;
+    --app-danger-soft-border: 0 85% 88%;
+
+    --app-neutral-soft-bg: 220 14% 96%;
+    --app-neutral-soft-border: 220 13% 88%;
+    --app-neutral-soft-text: 220 9% 40%;
+
+    --app-nav-active-bg: 214 100% 97%;
+    --app-nav-active-text: 221 83% 45%;
+    --app-nav-indicator: 221 83% 53%;
+
+    --app-topbar-bg: 0 0% 100%;
+    --app-sidebar-bg: 0 0% 100%;
+
+    --app-shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 1px 1px 0 rgba(15, 23, 42, 0.03);
+    --app-shadow-none: none;
+  }
+
+  :root[data-theme='dark'] {
+    /* ---- 基础层 ---- */
+    --background: 217 16% 13%;       /* #1B2028 */
+    --foreground: 218 15% 86%;       /* #D7DCE4 */
+
+    --card: 217 15% 16%;             /* #222831 */
+    --card-foreground: 218 15% 86%;
+
+    --popover: 217 15% 16%;
+    --popover-foreground: 218 15% 86%;
+
+    --primary: 218 81% 65%;          /* #5B8DEF */
+    --primary-foreground: 217 16% 13%;
+
+    --secondary: 217 14% 20%;        /* #2A313C */
+    --secondary-foreground: 218 15% 86%;
+
+    --muted: 217 14% 20%;
+    --muted-foreground: 218 12% 65%; /* #9BA4B1 */
+
+    --accent: 217 14% 20%;
+    --accent-foreground: 218 15% 86%;
+
+    --destructive: 4 54% 60%;        /* #D16A63 */
+    --destructive-foreground: 218 15% 92%;
+
+    --border: 217 13% 25%;           /* #353C47 */
+    --input: 217 13% 25%;
+    --ring: 218 81% 65%;
+
+    /* ---- 原子资产 app tokens ---- */
+    --app-bg: 217 16% 13%;
+    --app-panel: 217 15% 16%;
+    --app-panel-alt: 217 15% 15%;    /* 斑马行 #1F252E */
+    --app-panel-hover: 217 14% 20%;
+    --app-border: 217 13% 25%;
+    --app-border-strong: 217 13% 32%;
+
+    --app-text: 218 15% 86%;
+    --app-text-muted: 218 12% 65%;
+    --app-text-subtle: 218 12% 48%; /* #6C7685 */
+
+    --app-primary: 218 81% 65%;
+    --app-primary-hover: 218 81% 72%;
+    --app-primary-soft-bg: 218 40% 22%;
+    --app-primary-soft-border: 218 50% 32%;
+    --app-primary-soft-text: 218 81% 78%;
+
+    --app-success: 142 38% 50%;      /* #4FAE78 */
+    --app-success-soft-bg: 142 25% 19%;
+    --app-success-soft-border: 142 30% 28%;
+
+    --app-warning: 35 64% 55%;       /* #D99A3D */
+    --app-warning-soft-bg: 35 30% 20%;
+    --app-warning-soft-border: 35 40% 30%;
+
+    --app-danger: 4 54% 60%;         /* #D16A63 */
+    --app-danger-soft-bg: 4 25% 22%;
+    --app-danger-soft-border: 4 35% 32%;
+
+    --app-neutral-soft-bg: 217 14% 20%;
+    --app-neutral-soft-border: 217 13% 28%;
+    --app-neutral-soft-text: 218 12% 65%;
+
+    --app-nav-active-bg: 217 20% 22%;
+    --app-nav-active-text: 218 15% 92%;
+    --app-nav-indicator: 218 81% 65%;
+
+    --app-topbar-bg: 217 15% 16%;
+    --app-sidebar-bg: 217 16% 14%;
+
+    --app-shadow-sm: none;
+    --app-shadow-none: none;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background-color: hsl(var(--app-bg));
+    color: hsl(var(--app-text));
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+      'HarmonyOS Sans', Roboto, sans-serif;
+    font-size: 13px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .font-mono-oc {
+    font-family: 'JetBrains Mono', 'SF Mono', Menlo, Monaco, Consolas, monospace;
+    font-feature-settings: 'tnum';
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--app-border-strong));
+    border-radius: 6px;
+    border: 2px solid hsl(var(--app-bg));
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--app-text-subtle));
+  }
+}
+
+/* 语义化 utility - 用于组件内，避免硬编码色 */
+@layer utilities {
+  .bg-app { background-color: hsl(var(--app-bg)); }
+  .bg-panel { background-color: hsl(var(--app-panel)); }
+  .bg-panel-alt { background-color: hsl(var(--app-panel-alt)); }
+  .bg-panel-hover { background-color: hsl(var(--app-panel-hover)); }
+  .bg-topbar { background-color: hsl(var(--app-topbar-bg)); }
+  .bg-sidebar { background-color: hsl(var(--app-sidebar-bg)); }
+
+  .text-app { color: hsl(var(--app-text)); }
+  .text-muted-app { color: hsl(var(--app-text-muted)); }
+  .text-subtle-app { color: hsl(var(--app-text-subtle)); }
+
+  .border-app { border-color: hsl(var(--app-border)); }
+  .border-app-strong { border-color: hsl(var(--app-border-strong)); }
+
+  .shadow-panel { box-shadow: var(--app-shadow-sm); }
+}
+
+/* ============ Skill Markdown 阅读视图 ============ */
+.prose-skill {
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: hsl(var(--app-text));
+}
+.prose-skill h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 1.25em;
+  margin-bottom: 0.5em;
+  color: hsl(var(--app-text));
+}
+.prose-skill h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 1em;
+  margin-bottom: 0.4em;
+  color: hsl(var(--app-text));
+}
+.prose-skill p {
+  margin-bottom: 0.6em;
+}
+.prose-skill ul,
+.prose-skill ol {
+  padding-left: 1.5em;
+  margin-bottom: 0.6em;
+}
+.prose-skill ul {
+  list-style-type: disc;
+}
+.prose-skill ol {
+  list-style-type: decimal;
+}
+.prose-skill li {
+  margin-bottom: 0.25em;
+}
+.prose-skill strong {
+  font-weight: 600;
+  color: hsl(var(--app-text));
+}
+.prose-skill code {
+  font-family: 'JetBrains Mono', 'SF Mono', Menlo, Monaco, Consolas, monospace;
+  font-size: 11.5px;
+  background: hsl(var(--app-neutral-soft-bg));
+  border: 1px solid hsl(var(--app-neutral-soft-border));
+  border-radius: 3px;
+  padding: 0.15em 0.4em;
+}
+.prose-skill pre {
+  background: hsl(var(--app-panel-alt));
+  border: 1px solid hsl(var(--app-border));
+  border-radius: 4px;
+  padding: 0.75em 1em;
+  margin: 0.75em 0;
+  overflow-x: auto;
+}
+.prose-skill pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.prose-skill table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75em 0;
+  font-size: 12px;
+}
+.prose-skill th,
+.prose-skill td {
+  border: 1px solid hsl(var(--app-border));
+  padding: 0.4em 0.75em;
+  text-align: left;
+}
+.prose-skill th {
+  background: hsl(var(--app-panel-alt));
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: hsl(var(--app-text-muted));
+}
+.prose-skill blockquote {
+  border-left: 3px solid hsl(var(--app-primary));
+  padding: 0.5em 0.75em;
+  margin: 0.75em 0;
+  background: hsl(var(--app-primary-soft-bg));
+  border-radius: 0 4px 4px 0;
+  color: hsl(var(--app-text-muted));
+}
